@@ -2,15 +2,14 @@
 
 All state lives in <out>/state.json, so `run` can be stopped and restarted at any time:
   * a pair is done when <out>/raw/<PAIR>.json exists (completed, ICES JSON parses with a valid verdict);
-    anything else is resubmitted, up to --max-rounds rounds
+    anything else is resubmitted, up to 3 rounds
   * batches rejected at validation for queue limits (token/request_limit_exceeded) are resubmitted
     without counting as a round
-  * spend guard: spend is estimated from the token usage the API returns, at the prices given; nothing
+  * spend limit: spend is estimated from the token usage the API returns, at the prices given; nothing
     new is submitted if spent + projected would exceed --max-usd
 """
 from __future__ import annotations
 
-import csv
 import json
 import time
 from datetime import datetime
@@ -39,22 +38,16 @@ class Pricing:
         return self.cost(AVG_INPUT_TOKENS, AVG_OUTPUT_TOKENS)
 
 
-def read_plan(path):
-    with open(path, newline="") as f:
-        return [r for r in csv.DictReader(f, delimiter="\t")]
-
-
 class Runner:
-    def __init__(self, plan_rows, out, client, pricing: Pricing, model, effort, store=True,
-                 chunk=2000, max_rounds=3, max_usd=None, poll=120, project="tigerai-batch"):
-        self.rows = {r["pair_id"]: r for r in plan_rows}
+    def __init__(self, pairs, out, client, pricing: Pricing, chunk=2000, max_rounds=3, max_usd=None, poll=120,
+                 project="tigerai-batch"):
+        self.rows = {r["pair_id"]: r for r in pairs}
         self.out = Path(out)
         self.raw = self.out / "raw"
         self.files = self.out / "batch_files"
         self.raw.mkdir(parents=True, exist_ok=True)
         self.files.mkdir(exist_ok=True)
         self.client, self.pricing = client, pricing
-        self.model, self.effort, self.store = model, effort, store
         self.chunk, self.max_rounds, self.max_usd, self.poll_s = chunk, max_rounds, max_usd, poll
         self.project = project
         self.state_f = self.out / "state.json"
@@ -91,7 +84,7 @@ class Runner:
         with open(path, "w") as f:
             for p in pairs:
                 r = self.rows[p]
-                body = build_request(r["gene"], r["indication_name"], self.model, self.effort, self.store)
+                body = build_request(r["target"], r["indication"])
                 f.write(json.dumps({"custom_id": p, "method": "POST", "url": "/v1/responses", "body": body},
                                    ensure_ascii=False) + "\n")
         return path
@@ -106,7 +99,7 @@ class Runner:
         name = f"round{rnd}_chunk{k:02d}"
         path = self.write_jsonl(pairs, name)
         if path.stat().st_size > MAX_FILE_BYTES:
-            raise SystemExit(f"{path.name} is {path.stat().st_size / 2**20:.0f} MB (> 200 MB Batch limit); lower --chunk")
+            raise SystemExit(f"{path.name} is {path.stat().st_size / 2**20:.0f} MB (> 200 MB Batch limit); split the pairs file")
         with open(path, "rb") as fh:
             fo = self.client.files.create(file=fh, purpose="batch")
         bt = self.client.batches.create(input_file_id=fo.id, endpoint="/v1/responses", completion_window="24h",
@@ -154,8 +147,8 @@ class Runner:
                 ans = parse_answer(body) if resp.get("status_code") == 200 else None
                 if ans is not None and p in self.rows:
                     r = self.rows[p]
-                    meta = {"pair_id": p, "target_symbol": r["gene"], "indication_name": r["indication_name"],
-                            "mesh": r["indication_key"], "timestamp": datetime.now().isoformat(),
+                    meta = {"pair_id": p, "target_symbol": r["target"], "indication_name": r["indication"],
+                            "timestamp": datetime.now().isoformat(),
                             "source": "batch_api", "prompt": "TigerAI ICES (manuscript prompt)",
                             "batch_id": b["batch_id"], "batch_name": b["name"]}
                     (self.raw / f"{p}.json").write_text(json.dumps({"metadata": meta, "response": body},
@@ -194,7 +187,7 @@ class Runner:
                     self.state["queue_rejections"] = self.state.get("queue_rejections", 0) + 1
                     if self.state["queue_rejections"] > MAX_QUEUE_REJECTIONS:
                         self.state["fatal"] = ("the Batch queue limit of this API key rejected batches "
-                                               f"{MAX_QUEUE_REJECTIONS} times; lower --chunk or wait and rerun")
+                                               f"{MAX_QUEUE_REJECTIONS} times; wait and rerun to resume")
                 if b["counts_as_round"]:
                     self.state["fatal"] = f"{b['name']} failed validation: {errs}"
             elif bt.status in TERMINAL:

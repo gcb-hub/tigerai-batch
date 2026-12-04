@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tigerai-batch"
-version = "0.1.0"
-description = "Run TigerAI ICES assessments at scale with your own OpenAI API key (OpenAI Batch API)"
+version = "0.2.0"
+description = "Score your own target-indication pairs with TigerAI (GPT-5, ICES protocol) via the OpenAI Batch API"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
