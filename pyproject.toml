@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tigerai-batch"
+version = "0.1.0"
+description = "Run TigerAI ICES assessments at scale with your own OpenAI API key (OpenAI Batch API)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["openai>=1.40"]
+
+[project.scripts]
+tigerai-batch = "tigerai_batch.cli:main"
+
+[tool.setuptools]
+packages = ["tigerai_batch"]
+
+[tool.setuptools.package-data]
+tigerai_batch = ["data/*"]
