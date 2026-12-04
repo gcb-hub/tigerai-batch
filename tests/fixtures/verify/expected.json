@@ -1,0 +1,315 @@
+{
+ "A2M-D002545": {
+  "mesh": "D002545",
+  "actions": [
+   [
+    "keep",
+    "exists"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "flag",
+    "probably_unrelated_paper"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "remove",
+    "does_not_exist"
+   ],
+   [
+    "flag",
+    "probably_unrelated_paper"
+   ],
+   [
+    "flag",
+    "unchecked"
+   ],
+   [
+    "keep",
+    "exists"
+   ]
+  ],
+  "support_clean": [
+   "supported",
+   "supported",
+   "cannot_assess",
+   "cannot_assess",
+   "cannot_assess",
+   "cannot_assess",
+   "partially_supported",
+   "supported",
+   "partially_supported"
+  ],
+  "tier_strict": "B_checked_unmatched",
+  "A_strict": false,
+  "adj_verdict": "Insufficient",
+  "relation": "matches",
+  "judge_label": null
+ },
+ "TNFSF13-D005922": {
+  "mesh": "D005922",
+  "actions": [
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "remove",
+    "does_not_exist"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "remove",
+    "does_not_exist"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "flag",
+    "not_a_record"
+   ],
+   [
+    "remove",
+    "does_not_exist"
+   ],
+   [
+    "flag",
+    "unchecked"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ]
+  ],
+  "support_clean": [
+   "supported",
+   "not_supported",
+   "partially_supported",
+   "not_supported",
+   "partially_supported",
+   "cannot_assess",
+   "cannot_assess",
+   "cannot_assess",
+   "not_supported",
+   "not_supported",
+   "partially_supported",
+   "partially_supported"
+  ],
+  "tier_strict": "A_strict",
+  "A_strict": true,
+  "adj_verdict": "Strong",
+  "relation": "broadened",
+  "judge_label": null
+ },
+ "APOE-D000544": {
+  "mesh": "D000544",
+  "actions": [
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "exists"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "flag",
+    "probably_unrelated_paper"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "exists"
+   ],
+   [
+    "flag",
+    "probably_unrelated_paper"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "flag",
+    "not_a_record"
+   ],
+   [
+    "keep",
+    "exists"
+   ],
+   [
+    "remove",
+    "does_not_exist"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "exists"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "flag",
+    "probably_unrelated_paper"
+   ],
+   [
+    "keep",
+    "gene"
+   ]
+  ],
+  "support_clean": [
+   "partially_supported",
+   "partially_supported",
+   "cannot_assess",
+   "supported",
+   "partially_supported",
+   "cannot_assess",
+   "not_supported",
+   "supported",
+   "supported",
+   "cannot_assess",
+   "cannot_assess",
+   "cannot_assess",
+   "not_supported",
+   "cannot_assess",
+   "cannot_assess",
+   "supported",
+   "not_supported",
+   "supported",
+   "cannot_assess",
+   "partially_supported",
+   "not_supported",
+   "cannot_assess"
+  ],
+  "tier_strict": "A_strict",
+  "A_strict": true,
+  "adj_verdict": "Very Strong",
+  "relation": "matches",
+  "judge_label": null
+ },
+ "GABRA2-D013035": {
+  "mesh": "D013035",
+  "actions": [
+   [
+    "remove",
+    "omim_entry_of_another_gene"
+   ],
+   [
+    "flag",
+    "not_a_record"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "repair",
+    "wrong_id_repaired"
+   ],
+   [
+    "keep",
+    "gene"
+   ],
+   [
+    "remove",
+    "omim_entry_of_another_gene"
+   ],
+   [
+    "repair",
+    "wrong_id_repaired"
+   ],
+   [
+    "remove",
+    "omim_entry_of_another_gene"
+   ],
+   [
+    "remove",
+    "omim_entry_of_another_gene"
+   ]
+  ],
+  "support_clean": [
+   "not_supported",
+   "cannot_assess",
+   "partially_supported",
+   "partially_supported",
+   "cannot_assess",
+   "cannot_assess",
+   "partially_supported",
+   "cannot_assess",
+   "not_supported",
+   "partially_supported"
+  ],
+  "tier_strict": "A_loose_only",
+  "A_strict": false,
+  "adj_verdict": "Strong",
+  "relation": "different",
+  "judge_label": "subtype_of_asked"
+ }
+}

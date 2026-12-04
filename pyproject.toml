@@ -4,18 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tigerai-batch"
-version = "0.2.0"
+version = "0.3.0"
 description = "Score your own target-indication pairs with TigerAI (GPT-5, ICES protocol) via the OpenAI Batch API"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
-dependencies = ["openai>=1.40"]
+dependencies = ["openai>=1.40", "numpy>=1.21", "requests>=2.25"]
 
 [project.scripts]
 tigerai-batch = "tigerai_batch.cli:main"
 
 [tool.setuptools]
-packages = ["tigerai_batch"]
+packages = ["tigerai_batch", "tigerai_batch.verification"]
 
 [tool.setuptools.package-data]
 tigerai_batch = ["data/*"]

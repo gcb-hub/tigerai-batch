@@ -58,8 +58,44 @@ In the run directory:
   Strong), token use and the model's integration summary.
 - `raw/`: the full response for each pair, including the evidence items and the citations behind each score.
 
-The citations are the model's own and are not checked by this tool. Language models often cite the right
-finding with a wrong identifier, so check a citation before relying on it.
+The citations are the model's own. `tigerai-batch verify` (below) checks them.
+
+## Verify
+
+`verify` runs the verification and adjudication workflow of the TigerAI paper, the same code as the web service,
+on the results of a run:
+
+1. Database tools look up every citation (PubMed, Crossref, doi.org, OpenAlex, OMIM, OLS, Reactome, HGNC and the
+   Open Targets Platform), check that the record exists and concerns the target gene, and rebuild wrong numeric
+   gene identifiers from the gene's HGNC record.
+2. A condition agent identifies which disease the assessment actually addressed. When this differs from the
+   indication, a judge agent compares the official MeSH definitions of the two terms. The judge is asked three
+   times, and the assessment counts as addressing a different condition only if at least two answers say so.
+3. A claim agent labels each claim against the abstracts and database entries retrieved for it (supported,
+   partially supported, not supported, contradicted, not assessable).
+4. Fixed rules adjudicate: the score changes only when the assessment addressed a different condition (ICES capped
+   at 3.9, so at most Moderate); every other finding is a label on the citation or claim.
+
+```bash
+tigerai-batch verify --out runs/mine --max-usd 5
+```
+
+The agents are GPT-5 mini (`gpt-5-mini-2025-08-07`) on your key: about **$0.0045 per pair** with the Batch API (the
+default; resumable, usually minutes) or $0.009 with `--api standard` (immediate, about a minute per pair). On first
+use it downloads the reference data (~50 MB, MeSH, HGNC, Reactome, MGI and ontology mappings; sources and licenses
+in its README.txt) to `~/.cache/tigerai-batch/`; `tigerai-batch verify-data` does only that.
+
+The condition check needs the indication's MeSH descriptor. Add a `mesh` column (e.g. `D005922`) to the pairs file,
+or pass `--mesh file.tsv`; otherwise the indication name is matched to MeSH headings and entry terms, and pairs
+without a match are verified without the condition check.
+
+Optional keys (environment variables) for the database tools: `NCBI_API_KEY` (faster PubMed and MeSH lookups),
+`OPENALEX_API_KEY` (abstracts for DOIs) and `OMIM_API_KEY` (OMIM entries; without it, OMIM citations are labelled
+unverified). Lookups are cached for 30 days in `~/.cache/tigerai-batch/lookup_cache.sqlite`.
+
+Outputs: `verification.tsv` (one row per pair: adjusted verdict and ICES, whether the score changed, the condition
+check, citation counts verified / repaired / unverified / removed, human-genetics evidence level, claim counts,
+agent calls and cost) and `verify/<pair>.json` (every claim and citation with its label and reason).
 
 ## Cost
 
@@ -77,8 +113,11 @@ the projected total would exceed the limit. `--dry-run` writes the request files
 python -m unittest discover -s tests -v
 ```
 
-The tests make no API calls. They check that the request equals the paper's request and run the whole Batch
-cycle against a fake client that replays stored GPT-5 responses.
+The tests make no API calls and no network requests. They check that the request equals the paper's request, run
+the whole Batch cycle against a fake client that replays stored GPT-5 responses, and verify four benchmark
+assessments of the paper with stored lookups and agent answers (standard and Batch path); the labels must equal the
+released ones. The verification tests need the reference data (`tigerai-batch verify-data`) and are skipped
+without it.
 
 ## Citation
 
